@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>단타 AI — 국장·미장</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#f0f3f8;--white:#fff;--up:#e03050;--up-soft:#fff0f3;--dn:#1852c8;--dn-soft:#eef3ff;--warn:#d97706;--warn-soft:#fffbeb;--green:#059669;--green-soft:#ecfdf5;--text:#0f172a;--text2:#475569;--text3:#94a3b8;--border:#e2e8f0;--sh:0 1px 3px rgba(0,0,0,0.06),0 4px 12px rgba(0,0,0,0.04);--sh2:0 4px 20px rgba(0,0,0,0.10);--r:14px;--rs:10px;--s-pre:#7c3aed;--s-open:#059669;--s-close:#d97706;--s-after:#1852c8;--s-us-pre:#9333ea;--s-us:#e03050;--s-us-after:#0891b2;--s-night:#334155;}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+.hdr{background:var(--white);border-bottom:1px solid var(--border);padding:0 24px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;box-shadow:0 1px 6px rgba(0,0,0,0.05);}
+.brand{display:flex;align-items:center;gap:11px;}
+.brand-ico{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 3px 8px rgba(0,0,0,0.15);}
+.brand-t{font-size:17px;font-weight:900;letter-spacing:-.4px;}
+.brand-s{font-size:10px;color:var(--text3);font-weight:500;}
+.hdr-r{display:flex;align-items:center;gap:14px;}
+.clk-box{text-align:right;}
+.clk{font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.5px;}
+.clk-d{font-size:10px;color:var(--text3);}
+.data-badge{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;padding:3px 8px;border-radius:20px;margin-left:6px;}
+.data-live{background:#dcfce7;color:#166534;}
+.abtn{display:flex;align-items:center;gap:7px;color:#fff;border:none;border-radius:11px;padding:11px 20px;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer;transition:all .2s;white-space:nowrap;}
+.abtn:hover{transform:translateY(-1px);filter:brightness(1.1);box-shadow:0 6px 18px rgba(0,0,0,0.2);}
+.abtn:disabled{background:#cbd5e1!important;cursor:not-allowed;transform:none;box-shadow:none;filter:none;}
+.session-bar{background:var(--white);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;}
+.sb-inner{flex:1;display:flex;align-items:stretch;border-radius:8px;overflow:hidden;border:1px solid var(--border);}
+.seg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 4px;font-size:9px;font-weight:700;letter-spacing:.3px;text-align:center;cursor:default;transition:filter .15s;position:relative;border-right:1px solid rgba(255,255,255,0.2);}
+.seg:last-child{border-right:none;}
+.seg.active::after{content:'▼';position:absolute;bottom:-10px;left:50%;transform:translateX(-50%);font-size:9px;}
+.seg-time{font-size:8px;font-weight:500;opacity:.8;margin-top:2px;}
+.seg-night{background:#f1f5f9;color:#64748b;}.seg-pre{background:#7c3aed;color:#fff;}.seg-open{background:#059669;color:#fff;}
+.seg-close{background:#d97706;color:#fff;}.seg-after{background:#1852c8;color:#fff;}
+.seg-us-pre{background:#9333ea;color:#fff;}.seg-us{background:#e03050;color:#fff;}
+.session-badge{display:flex;align-items:center;gap:10px;padding:12px 24px;border-bottom:1px solid var(--border);}
+.sb-pill{display:flex;align-items:center;gap:7px;padding:6px 14px;border-radius:20px;font-size:13px;font-weight:800;}
+.sb-dot{width:8px;height:8px;border-radius:50%;animation:pulse 2s ease-in-out infinite;}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.sb-strategy{font-size:13px;color:var(--text2);font-weight:500;}
+.sb-strategy strong{color:var(--text);font-weight:800;}
+.sb-kr{font-size:11px;color:var(--text3);margin-left:auto;display:flex;align-items:center;gap:8px;}
+.sb-kr-item{display:flex;align-items:center;gap:4px;}
+.ss-dot{width:7px;height:7px;border-radius:50%;}
+.wrap{max-width:1360px;margin:0 auto;padding:20px 18px 52px;}
+.sec-label{font-size:11px;font-weight:700;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:9px;display:flex;align-items:center;gap:6px;}
+.stitle{font-size:17px;font-weight:900;margin-bottom:13px;display:flex;align-items:center;gap:8px;letter-spacing:-.3px;}
+.stitle-sub{font-size:12px;font-weight:500;color:var(--text3);}
+.mrow{display:grid;gap:10px;margin-bottom:14px;}
+.mrow-5{grid-template-columns:repeat(5,1fr);}.mrow-6{grid-template-columns:repeat(6,1fr);}
+.mc{background:var(--white);border-radius:var(--rs);padding:13px 15px;box-shadow:var(--sh);border:1px solid var(--border);transition:transform .15s,box-shadow .15s;}
+.mc:hover{transform:translateY(-2px);box-shadow:var(--sh2);}
+.mc-ico{font-size:16px;margin-bottom:5px;}.mc-nm{font-size:10px;color:var(--text3);font-weight:600;margin-bottom:2px;letter-spacing:.3px;}
+.mc-val{font-size:19px;font-weight:800;letter-spacing:-.4px;font-variant-numeric:tabular-nums;margin-bottom:3px;}
+.mc-chg{font-size:11px;}
+.bu{display:inline-flex;align-items:center;gap:2px;background:var(--up-soft);color:var(--up);border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700;}
+.bd{display:inline-flex;align-items:center;gap:2px;background:var(--dn-soft);color:var(--dn);border-radius:5px;padding:2px 6px;font-size:10px;font-weight:700;}
+.bn{display:inline-flex;background:#f1f5f9;color:var(--text3);border-radius:5px;padding:2px 6px;font-size:10px;font-weight:600;}
+.strategy-box{border-radius:var(--r);padding:18px 22px;margin-bottom:18px;border:1px solid transparent;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:start;}
+.sb-session{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px;opacity:.8;}
+.sb-headline{font-size:20px;font-weight:900;letter-spacing:-.4px;margin-bottom:8px;}
+.sb-desc{font-size:13px;line-height:1.75;opacity:.85;}
+.sb-checks{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.sbck{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;background:rgba(255,255,255,0.25);}
+.sb-right{display:flex;flex-direction:column;gap:8px;min-width:180px;}
+.sb-meta{background:rgba(255,255,255,0.2);border-radius:10px;padding:12px 14px;}
+.sb-meta-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;}
+.sb-meta-row:last-child{margin-bottom:0;}
+.sb-ml{font-size:11px;opacity:.75;}.sb-mv{font-size:12px;font-weight:800;}
+.acard{background:var(--white);border-radius:var(--r);padding:18px 22px;box-shadow:var(--sh);border:1px solid var(--border);margin-bottom:18px;}
+.acard-hd{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.acard-t{font-size:14px;font-weight:800;}.acard-m{font-size:10px;color:var(--text3);margin-left:auto;}
+.abox{font-size:14px;line-height:1.85;color:#334155;background:#f8fafc;border-radius:9px;padding:14px 17px;border-left:4px solid var(--up);}
+.aempty{font-size:13px;color:var(--text3);text-align:center;padding:20px;}
+.factors{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.fg{background:var(--white);border-radius:var(--rs);padding:13px 15px;box-shadow:var(--sh);border:1px solid var(--border);}
+.fg-hd{font-size:10px;font-weight:700;color:var(--text3);margin-bottom:9px;letter-spacing:.5px;display:flex;align-items:center;gap:5px;}
+.fg-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #f1f5f9;}
+.fg-row:last-child{border-bottom:none;}
+.fg-l{font-size:11px;color:var(--text2);}.fg-v{font-size:11px;font-weight:700;}
+.vup{color:var(--up);}.vdn{color:var(--dn);}.vwa{color:var(--warn);}.vgr{color:var(--green);}
+.picks{display:grid;grid-template-columns:repeat(5,1fr);gap:11px;margin-bottom:24px;}
+.pk{background:var(--white);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh);border:1px solid var(--border);transition:transform .2s,box-shadow .2s;cursor:pointer;}
+.pk:hover{transform:translateY(-3px);box-shadow:var(--sh2);}
+.pk.buy{border-top:4px solid var(--up);}.pk.sell{border-top:4px solid var(--dn);}.pk.watch{border-top:4px solid var(--warn);}
+.pk-top{padding:13px 15px 11px;border-bottom:1px solid var(--border);}
+.pk-badges{display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+.pk-dir{display:inline-flex;align-items:center;gap:3px;border-radius:6px;padding:3px 8px;font-size:11px;font-weight:800;}
+.dir-buy{background:var(--up-soft);color:var(--up);}.dir-sell{background:var(--dn-soft);color:var(--dn);}.dir-watch{background:var(--warn-soft);color:var(--warn);}
+.pk-mkt{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;}
+.mkt-kr{background:var(--up-soft);color:var(--up);}.mkt-us{background:var(--dn-soft);color:var(--dn);}
+.pk-strat{font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;background:#f1f5f9;color:var(--text2);}
+.pk-name{font-size:16px;font-weight:900;letter-spacing:-.3px;margin-bottom:1px;}.pk-code{font-size:10px;color:var(--text3);}
+.pk-highlight{margin-top:8px;padding:6px 9px;border-radius:7px;display:flex;align-items:center;justify-content:space-between;}
+.ph-label{font-size:9px;font-weight:600;opacity:.75;}.ph-val{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;}
+.pk-prices{display:grid;grid-template-columns:1fr 1fr 1fr;border-bottom:1px solid var(--border);}
+.ppc{text-align:center;padding:9px 3px;}.ppc:not(:last-child){border-right:1px solid var(--border);}
+.ppc-l{font-size:9px;font-weight:600;color:var(--text3);margin-bottom:3px;}.ppc-v{font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;}
+.ppve{color:var(--text);}.ppvt{color:var(--up);}.ppvs{color:var(--dn);}
+.pk-tech{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--border);}
+.pti{display:flex;justify-content:space-between;align-items:center;padding:5px 11px;}
+.pti:nth-child(odd){border-right:1px solid var(--border);}
+.pti-l{font-size:9px;color:var(--text3);font-weight:600;}.pti-v{font-size:9px;font-weight:800;}
+.pk-bot{padding:11px 15px;}
+.pk-reason{font-size:11px;color:var(--text2);line-height:1.55;margin-bottom:9px;}
+.pk-foot{display:flex;align-items:center;justify-content:space-between;}
+.rr{font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;background:#f1f5f9;color:var(--text2);}
+.cw{display:flex;align-items:center;gap:4px;}.cl{font-size:9px;color:var(--text3);}
+.cbar{width:48px;height:5px;background:#e2e8f0;border-radius:3px;overflow:hidden;}
+.cbf{height:100%;border-radius:3px;transition:width 1.2s ease;}
+.buy .cbf{background:var(--up);}.sell .cbf{background:var(--dn);}.watch .cbf{background:var(--warn);}
+.cn{font-size:10px;font-weight:800;}
+.pk-tags{display:flex;flex-wrap:wrap;gap:3px;margin-top:8px;}
+.ptag{font-size:9px;font-weight:700;padding:2px 6px;border-radius:4px;background:#f1f5f9;color:var(--text2);}
+.bot{display:grid;grid-template-columns:1fr 350px;gap:14px;}
+.fcard,.ncard{background:var(--white);border-radius:var(--r);box-shadow:var(--sh);border:1px solid var(--border);overflow:hidden;}
+.ch{padding:13px 18px 10px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.ch-t{font-size:13px;font-weight:800;display:flex;align-items:center;gap:5px;}.ch-m{font-size:10px;color:var(--text3);}
+.ftbl{width:100%;border-collapse:collapse;}
+.ftbl th{font-size:9px;color:var(--text3);font-weight:600;padding:8px 14px;text-align:left;background:#f8fafc;border-bottom:1px solid var(--border);}
+.ftbl th:not(:first-child){text-align:right;}
+.ftbl td{padding:10px 14px;font-size:11px;border-bottom:1px solid #f8fafc;text-align:right;font-variant-numeric:tabular-nums;}
+.ftbl td:first-child{text-align:left;}.ftbl tr:last-child td{border-bottom:none;}.ftbl tr:hover td{background:#f8fafc;}
+.sn{font-size:12px;font-weight:700;}.sc{font-size:10px;color:var(--text3);}
+.smkr{background:var(--up-soft);color:var(--up);font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px;}
+.smus{background:var(--dn-soft);color:var(--dn);font-size:8px;font-weight:700;padding:1px 4px;border-radius:3px;}
+.vp{color:var(--up);font-weight:700;}.vn{color:var(--dn);font-weight:700;}.vg{color:var(--text2);}
+.nwrap{display:flex;align-items:center;gap:4px;justify-content:flex-end;}
+.nb{width:30px;height:3px;background:#e2e8f0;border-radius:2px;overflow:hidden;}
+.nbf{height:100%;border-radius:2px;}
+.ncard{display:flex;flex-direction:column;}
+.nlist{padding:6px;overflow-y:auto;max-height:400px;}
+.nlist::-webkit-scrollbar{width:3px;}.nlist::-webkit-scrollbar-thumb{background:var(--border);}
+.ni{padding:9px 11px;border-radius:8px;margin-bottom:2px;cursor:pointer;transition:background .12s;border-left:3px solid transparent;}
+.ni:hover{background:#f8fafc;}.ni.pos{border-left-color:var(--up);}.ni.neg{border-left-color:var(--dn);}.ni.neu{border-left-color:#e2e8f0;}
+.nm{display:flex;justify-content:space-between;margin-bottom:3px;}
+.nsrc{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;}.ntime{font-size:9px;color:var(--text3);}
+.nimp{display:flex;gap:2px;align-items:center;margin-bottom:3px;}
+.pip{width:12px;height:3px;border-radius:2px;}.nimp-l{font-size:8px;font-weight:700;margin-left:3px;}
+.ntit{font-size:12px;color:var(--text);font-weight:500;line-height:1.4;}
+.empty{padding:30px 20px;text-align:center;color:var(--text3);font-size:12px;}
+.ei{font-size:30px;margin-bottom:7px;}
+.skel{background:linear-gradient(90deg,#f1f5f9 0%,#e2e8f0 50%,#f1f5f9 100%);background-size:200% 100%;animation:sk 1.6s infinite;border-radius:7px;}
+@keyframes sk{0%{background-position:100% 0}100%{background-position:-100% 0}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.anim{animation:fadeUp .35s ease forwards;opacity:0;}
+.divider{height:1px;background:var(--border);margin:18px 0;}
+.lrf{font-size:10px;color:var(--text3);text-align:center;padding:4px 0;margin:-8px 0 12px;}
+.fnote{text-align:center;color:var(--text3);font-size:11px;margin-top:22px;padding:13px;background:var(--white);border-radius:9px;border:1px solid var(--border);line-height:1.7;}
+@media(max-width:1100px){.picks{grid-template-columns:repeat(3,1fr)}.factors{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:800px){.mrow-5,.mrow-6{grid-template-columns:repeat(3,1fr)}.picks{grid-template-columns:repeat(2,1fr)}.bot{grid-template-columns:1fr}}
+@media(max-width:500px){.picks{grid-template-columns:1fr}.mrow-5,.mrow-6{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="brand">
+    <div class="brand-ico" id="brandIco">📊</div>
+    <div>
+      <div class="brand-t">단타 AI 분석</div>
+      <div class="brand-s">국장 · 미장 · 실시간 데이터 기반</div>
+    </div>
+  </div>
+  <div class="hdr-r">
+    <div class="clk-box">
+      <div class="clk" id="clk">--:--:--</div>
+      <div class="clk-d" id="clkd">KST</div>
+    </div>
+    <button class="abtn" id="btn" onclick="go()">🚀 AI 분석 시작</button>
+  </div>
+</header>
+
+<div class="session-bar">
+  <div class="sb-inner">
+    <div class="seg seg-night"  data-s="night"><div class="seg-name">심야</div><div class="seg-time">00~06시</div></div>
+    <div class="seg seg-pre"   data-s="pre"><div class="seg-name">🇰🇷 장전</div><div class="seg-time">06~09시</div></div>
+    <div class="seg seg-open"  data-s="kr-open-early"><div class="seg-name">🇰🇷 장초반</div><div class="seg-time">09~10시</div></div>
+    <div class="seg seg-open"  data-s="kr-open-mid"><div class="seg-name">🇰🇷 장중</div><div class="seg-time">10~14시</div></div>
+    <div class="seg seg-close" data-s="kr-close"><div class="seg-name">🇰🇷 마감</div><div class="seg-time">14~16시</div></div>
+    <div class="seg seg-after" data-s="kr-after"><div class="seg-name">🇰🇷 애프터</div><div class="seg-time">16~18시</div></div>
+    <div class="seg seg-us-pre" data-s="us-pre"><div class="seg-name">🇺🇸 프리마켓</div><div class="seg-time">18~23시</div></div>
+    <div class="seg seg-us"    data-s="us-open"><div class="seg-name">🇺🇸 장중</div><div class="seg-time">23~06시</div></div>
+  </div>
+</div>
+
+<div class="session-badge" id="sessionBadge">
+  <div class="sb-pill" id="sessionPill">
+    <div class="sb-dot" id="sessionDot"></div>
+    <span id="sessionName">—</span>
+  </div>
+  <div class="sb-strategy" id="sessionStrategy">분석 대기중</div>
+  <div class="sb-kr" id="sessionMeta">
+    <div class="sb-kr-item"><div class="ss-dot" style="background:var(--green)"></div><span id="krStatus">국장 —</span></div>
+    <div class="sb-kr-item"><div class="ss-dot" style="background:var(--dn)"></div><span id="usStatus">미장 —</span></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="strategy-box" id="strategyBox">
+    <div class="sb-left">
+      <div class="sb-session" id="strat-session">현재 세션</div>
+      <div class="sb-headline" id="strat-headline">AI 분석을 시작하세요</div>
+      <div class="sb-desc" id="strat-desc">현재 시각 기준으로 최적의 단타 전략을 실시간 데이터 기반으로 분석해 드립니다.</div>
+      <div class="sb-checks" id="strat-checks"></div>
+    </div>
+    <div class="sb-right" id="strat-meta"></div>
+  </div>
+
+  <div class="sec-label">🇰🇷 국내 시장 지표</div>
+  <div class="mrow mrow-5">
+    <div class="mc"><div class="mc-ico">📈</div><div class="mc-nm">KOSPI</div><div class="mc-val" id="kr-kospi">—</div><div class="mc-chg" id="krc-kospi"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">💹</div><div class="mc-nm">KOSDAQ</div><div class="mc-val" id="kr-kq">—</div><div class="mc-chg" id="krc-kq"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">💵</div><div class="mc-nm">달러/원</div><div class="mc-val" id="kr-usd">—</div><div class="mc-chg" id="krc-usd"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">🌏</div><div class="mc-nm">외국인 순매수</div><div class="mc-val" id="kr-for">—</div><div class="mc-chg" id="krc-for"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">🏦</div><div class="mc-nm">기관 순매수</div><div class="mc-val" id="kr-inst">—</div><div class="mc-chg" id="krc-inst"><span class="bn">대기</span></div></div>
+  </div>
+
+  <div class="sec-label">🇺🇸 미국 시장 지표 <span style="font-size:9px;color:var(--text3);font-weight:500">(SPY/QQQ/DIA ETF · 실시간)</span></div>
+  <div class="mrow mrow-6" style="margin-bottom:18px;">
+    <div class="mc"><div class="mc-ico">🏛️</div><div class="mc-nm">S&P500 (SPY)</div><div class="mc-val" id="us-sp">—</div><div class="mc-chg" id="usc-sp"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">💻</div><div class="mc-nm">나스닥 (QQQ)</div><div class="mc-val" id="us-nq">—</div><div class="mc-chg" id="usc-nq"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">🏭</div><div class="mc-nm">다우 (DIA)</div><div class="mc-val" id="us-dw">—</div><div class="mc-chg" id="usc-dw"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">😱</div><div class="mc-nm">VIX 공포지수</div><div class="mc-val" id="us-vix">—</div><div class="mc-chg" id="usc-vix"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">🛢️</div><div class="mc-nm">WTI 유가</div><div class="mc-val" id="us-oil">—</div><div class="mc-chg" id="usc-oil"><span class="bn">대기</span></div></div>
+    <div class="mc"><div class="mc-ico">💵</div><div class="mc-nm">달러/원</div><div class="mc-val" id="us-bond">—</div><div class="mc-chg" id="usc-bond"><span class="bn">대기</span></div></div>
+  </div>
+
+  <div class="acard">
+    <div class="acard-hd">
+      <span style="font-size:18px">🤖</span>
+      <span class="acard-t" id="acard-title">AI 종합 분석</span>
+      <span class="acard-m" id="atime">분석 대기중</span>
+    </div>
+    <div id="atext" class="aempty">상단 버튼을 누르면 <strong>실시간 데이터 기반</strong> 분석 + 종목 추천을 해드립니다.</div>
+  </div>
+  <div class="lrf" id="lrf" style="display:none;"></div>
+
+  <div class="stitle">🔍 단타 핵심 지표 <span class="stitle-sub">수급 · 기술적 · 거래량 · 시장심리</span></div>
+  <div class="factors">
+    <div class="fg">
+      <div class="fg-hd">💰 수급</div>
+      <div class="fg-row"><span class="fg-l">외국인 코스피</span><span class="fg-v" id="f-fkr">—</span></div>
+      <div class="fg-row"><span class="fg-l">기관 코스피</span><span class="fg-v" id="f-ikr">—</span></div>
+      <div class="fg-row"><span class="fg-l">개인 매매</span><span class="fg-v" id="f-pkr">—</span></div>
+      <div class="fg-row"><span class="fg-l">프로그램</span><span class="fg-v" id="f-prog">—</span></div>
+    </div>
+    <div class="fg">
+      <div class="fg-hd">📐 기술적 지표 <span style="font-size:8px;font-weight:500">(SPY 5분봉)</span></div>
+      <div class="fg-row"><span class="fg-l">RSI (14)</span><span class="fg-v" id="f-rsi">—</span></div>
+      <div class="fg-row"><span class="fg-l">MACD</span><span class="fg-v" id="f-macd">—</span></div>
+      <div class="fg-row"><span class="fg-l">볼린저밴드</span><span class="fg-v" id="f-boll">—</span></div>
+      <div class="fg-row"><span class="fg-l">이평선 정렬</span><span class="fg-v" id="f-ma">—</span></div>
+    </div>
+    <div class="fg">
+      <div class="fg-hd">📊 거래량 · 모멘텀</div>
+      <div class="fg-row"><span class="fg-l">거래대금</span><span class="fg-v" id="f-vol">—</span></div>
+      <div class="fg-row"><span class="fg-l">전일 대비</span><span class="fg-v" id="f-volcmp">—</span></div>
+      <div class="fg-row"><span class="fg-l">상한가 종목수</span><span class="fg-v" id="f-uhit">—</span></div>
+      <div class="fg-row"><span class="fg-l">시장 모멘텀</span><span class="fg-v" id="f-mom">—</span></div>
+    </div>
+    <div class="fg">
+      <div class="fg-hd">🧠 시장 심리</div>
+      <div class="fg-row"><span class="fg-l">VIX 수준</span><span class="fg-v" id="f-vix">—</span></div>
+      <div class="fg-row"><span class="fg-l">원/달러 방향</span><span class="fg-v" id="f-fx">—</span></div>
+      <div class="fg-row"><span class="fg-l">미장 마감</span><span class="fg-v" id="f-us">—</span></div>
+      <div class="fg-row"><span class="fg-l">단타 환경</span><span class="fg-v" id="f-env">—</span></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="stitle" id="picks-title">🎯 추천 종목 <span class="stitle-sub">실시간 데이터 기반</span></div>
+  <div class="picks" id="picks">
+    <div class="empty" style="grid-column:1/-1;background:var(--white);border-radius:var(--r);border:1px solid var(--border)">
+      <div class="ei">🎯</div>AI 분석 후 추천 종목이 표시됩니다
+    </div>
+  </div>
+
+  <div class="bot">
+    <div class="fcard">
+      <div class="ch"><div class="ch-t">💰 외국인 · 기관 수급</div><div class="ch-m">억원 / 백만달러</div></div>
+      <div id="flow"><div class="empty"><div class="ei">💰</div>분석 후 표시됩니다</div></div>
+    </div>
+    <div class="ncard">
+      <div class="ch"><div class="ch-t">📰 실시간 뉴스</div><div class="ch-m" id="ncnt">0건</div></div>
+      <div class="nlist" id="news"><div class="empty"><div class="ei">📰</div>분석 후 표시됩니다</div></div>
+    </div>
+  </div>
+
+  <div class="fnote">
+    📡 미장 데이터: Finnhub 실시간 &nbsp;|&nbsp; 📐 기술적 지표: Alpha Vantage 5분봉 실계산 &nbsp;|&nbsp; 🤖 분석·추천: Claude AI<br>
+    ⚠️ 본 서비스는 참고용 정보 제공 목적이며, 투자 판단의 책임은 본인에게 있습니다.
+  </div>
+</div>
+
+<script>
+// ── 세션 정의 ──
+const SESSIONS = [
+  {id:'night',name:'심야/휴장',emoji:'🌙',color:'#334155',bg:'linear-gradient(135deg,#334155,#1e293b)',textColor:'#fff',hours:[0,6],strategy:'심야 정보 수집',headline:'🌙 심야 — 미장 모니터링',desc:'미장 장중/애프터 시간대입니다. 나스닥·S&P500 마감 방향을 주시하고 내일 국장 갭 방향을 준비하세요.',checks:['미장 마감 방향','애프터 움직임','내일 갭 예측','섹터 흐름','공시 확인'],meta:[{l:'전략',v:'정보 수집'},{l:'미장',v:'장중/애프터'},{l:'국장',v:'내일 준비'}],stratKey:'after_info',krOpen:false,usOpen:true},
+  {id:'pre',name:'장전',emoji:'🌅',color:'#7c3aed',bg:'linear-gradient(135deg,#7c3aed,#6d28d9)',textColor:'#fff',hours:[6,9],strategy:'갭 트레이딩 준비',headline:'🌅 장전 — 갭 트레이딩 준비',desc:'전일 미장 마감 방향을 분석하고 오늘 국장 갭 방향을 예측합니다. 갭업/갭다운 시나리오별 전략을 준비하세요.',checks:['미장 마감 방향','갭 방향 예측','시초가 예상','수급 예측','뉴스 확인'],meta:[{l:'전략',v:'갭 트레이딩'},{l:'국장',v:'09시 개장'},{l:'준비도',v:'높음'}],stratKey:'gap',krOpen:false,usOpen:false},
+  {id:'kr-open-early',name:'국장 장초반',emoji:'🔔',color:'#059669',bg:'linear-gradient(135deg,#059669,#047857)',textColor:'#fff',hours:[9,10],strategy:'시초가 갭 확인',headline:'🔔 장초반 — 시초가 갭 확인',desc:'갭 방향과 거래량을 동시에 확인하세요. 거래량 서프라이즈(평균 2배↑)가 핵심 진입 신호입니다.',checks:['시초가 갭 확인','거래량 서프라이즈','3분봉 방향','수급 확인','빠른 진입'],meta:[{l:'전략',v:'갭 확인'},{l:'국장',v:'장초반'},{l:'속도',v:'매우 빠름'}],stratKey:'gap_confirm',krOpen:true,usOpen:false},
+  {id:'kr-open-mid',name:'국장 장중',emoji:'📈',color:'#059669',bg:'linear-gradient(135deg,#059669,#065f46)',textColor:'#fff',hours:[10,14],strategy:'눌림목 + 추세 추종',headline:'📈 장중 — 눌림목 매매',desc:'오전 강세 종목의 눌림목을 공략합니다. 이평선까지 눌린 후 거래량 재증가 시 진입이 핵심입니다.',checks:['눌림목 구간','거래량 재증가','이평선 지지','추세 방향','손절 설정'],meta:[{l:'전략',v:'눌림목'},{l:'국장',v:'장중'},{l:'위험도',v:'중간'}],stratKey:'pullback',krOpen:true,usOpen:false},
+  {id:'kr-close',name:'국장 마감',emoji:'🔚',color:'#d97706',bg:'linear-gradient(135deg,#d97706,#b45309)',textColor:'#fff',hours:[14,16],strategy:'마감 수급 + 내일 준비',headline:'🔚 마감 — 포지션 정리 & 내일 준비',desc:'마감 동시호가(15:20~15:30) 외국인·기관 수급을 확인하고 내일 갭 방향 후보를 선정합니다.',checks:['동시호가 수급','외국인 마감','포지션 정리','내일 갭 예측','공시 확인'],meta:[{l:'전략',v:'마감 관리'},{l:'동시호가',v:'15:20~30'},{l:'다음',v:'내일 준비'}],stratKey:'close',krOpen:true,usOpen:false},
+  {id:'kr-after',name:'국장 애프터',emoji:'🌆',color:'#1852c8',bg:'linear-gradient(135deg,#1852c8,#1e40af)',textColor:'#fff',hours:[16,18],strategy:'공시 분석 + 내일 전략',headline:'🌆 애프터 — 공시·뉴스 분석',desc:'실적 공시·뉴스를 분석하고 내일 갭업/갭다운 종목을 미리 선정합니다.',checks:['마감 후 공시','실적 서프라이즈','내일 갭 후보','미장 프리마켓','섹터 정리'],meta:[{l:'국장',v:'애프터'},{l:'미장',v:'프리마켓 준비'},{l:'전략',v:'내일 준비'}],stratKey:'kr_after',krOpen:false,usOpen:false},
+  {id:'us-pre',name:'미장 프리마켓',emoji:'🌃',color:'#9333ea',bg:'linear-gradient(135deg,#9333ea,#7c3aed)',textColor:'#fff',hours:[18,23],strategy:'미장 프리마켓 모니터링',headline:'🌃 미장 프리마켓',desc:'미국 프리마켓(한국 18~23시)은 미장 갭 방향을 선행합니다. 경제지표·어닝·Fed 발언을 모니터링하세요.',checks:['경제지표','어닝 발표','Fed 발언','섹터 ETF','국장 영향 분석'],meta:[{l:'미장',v:'프리마켓'},{l:'국장',v:'종료'},{l:'전략',v:'미장 갭 준비'}],stratKey:'us_pre',krOpen:false,usOpen:false},
+  {id:'us-open',name:'미장 장중',emoji:'🇺🇸',color:'#e03050',bg:'linear-gradient(135deg,#e03050,#be123c)',textColor:'#fff',hours:[23,24],strategy:'미장 단타 + 국장 내일 분석',headline:'🇺🇸 미장 장중 — 나스닥/S&P500',desc:'미국 정규장(한국 23시~익일 06시)입니다. 나스닥·S&P500 방향이 내일 국장 갭을 결정합니다.',checks:['나스닥 방향','S&P500 흐름','섹터 강도','반도체·빅테크','내일 국장 갭 예측'],meta:[{l:'미장',v:'장중'},{l:'국장',v:'내일 영향'},{l:'집중도',v:'높음'}],stratKey:'us_open',krOpen:false,usOpen:true},
+];
+
+function getSession(h){
+  if(h>=23) return SESSIONS[7];
+  if(h>=18) return SESSIONS[6];
+  if(h>=16) return SESSIONS[5];
+  if(h>=14) return SESSIONS[4];
+  if(h>=10) return SESSIONS[3];
+  if(h>=9)  return SESSIONS[2];
+  if(h>=6)  return SESSIONS[1];
+  return SESSIONS[0];
+}
+
+let currentSession=null;
+
+function updateSession(){
+  const now=new Date();
+  const sess=getSession(now.getHours());
+  currentSession=sess;
+  document.querySelectorAll('.seg').forEach(el=>{
+    el.classList.remove('active');
+    if(el.dataset.s===sess.id) el.classList.add('active');
+  });
+  const pill=document.getElementById('sessionPill');
+  pill.style.background=sess.color;pill.style.color='#fff';
+  document.getElementById('sessionDot').style.background='#fff';
+  document.getElementById('sessionName').textContent=sess.emoji+' '+sess.name;
+  document.getElementById('sessionStrategy').innerHTML=`현재 추천 전략: <strong>${sess.strategy}</strong>`;
+  document.getElementById('krStatus').textContent=sess.krOpen?'국장 장중 🟢':'국장 종료 ⚫';
+  document.getElementById('usStatus').textContent=sess.usOpen?'미장 장중 🟢':'미장 종료 ⚫';
+  const sb=document.getElementById('strategyBox');
+  sb.style.background=sess.bg;sb.style.color='#fff';sb.style.borderColor='transparent';
+  document.getElementById('strat-session').textContent=sess.emoji+' '+sess.name.toUpperCase();
+  document.getElementById('strat-headline').textContent=sess.headline;
+  document.getElementById('strat-desc').textContent=sess.desc;
+  document.getElementById('strat-checks').innerHTML=sess.checks.map(c=>`<span class="sbck">✓ ${c}</span>`).join('');
+  document.getElementById('strat-meta').innerHTML=`<div class="sb-meta">${sess.meta.map(m=>`<div class="sb-meta-row"><span class="sb-ml">${m.l}</span><span class="sb-mv">${m.v}</span></div>`).join('')}</div>`;
+  const btn=document.getElementById('btn');
+  if(!btn.disabled) btn.style.background=sess.color;
+  document.getElementById('brandIco').textContent=sess.emoji;
+  document.getElementById('brandIco').style.background=sess.color+'22';
+}
+
+function tick(){
+  const n=new Date(),p=x=>String(x).padStart(2,'0');
+  document.getElementById('clk').textContent=`${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+  document.getElementById('clkd').textContent=n.toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+  updateSession();
+}
+setInterval(tick,1000);tick();
+
+// ── 헬퍼 ──
+const $=id=>document.getElementById(id);
+const fi=n=>{const v=parseInt(n);return isNaN(v)?'—':v.toLocaleString('ko-KR');};
+const fn=(n,d=2)=>{const v=parseFloat(n);return isNaN(v)?'—':v.toLocaleString('ko-KR',{minimumFractionDigits:d,maximumFractionDigits:d});};
+const sg=n=>parseFloat(n)>=0?'+':'';
+function badge(v,unit='%'){
+  const val=parseFloat(v);
+  if(isNaN(val))return`<span class="bn">—</span>`;
+  const abs=Math.abs(val);
+  if(val>0)return`<span class="bu">▲ +${fn(abs)}${unit}</span>`;
+  if(val<0)return`<span class="bd">▼ ${fn(abs)}${unit}</span>`;
+  return`<span class="bn">보합</span>`;
+}
+function sf(id,val,good){
+  const el=$(id);if(!el)return;
+  el.className='fg-v '+(good===true?'vup':good===false?'vdn':'vwa');
+  el.textContent=val||'—';
+}
+function skel(){
+  $('atext').className='';
+  $('atext').innerHTML=`<div style="display:flex;flex-direction:column;gap:8px"><div style="font-size:12px;color:var(--text3);margin-bottom:4px" id="status-msg">📡 데이터 수집중...</div><div class="skel" style="height:14px;width:92%"></div><div class="skel" style="height:14px;width:76%"></div><div class="skel" style="height:14px;width:84%"></div></div>`;
+  $('picks').innerHTML=[1,2,3,4,5].map(()=>`<div style="background:var(--white);border-radius:var(--r);border:1px solid var(--border);padding:14px;box-shadow:var(--sh)"><div class="skel" style="height:15px;width:55%;margin-bottom:8px"></div><div class="skel" style="height:22px;width:64%;margin-bottom:11px"></div><div class="skel" style="height:44px;margin-bottom:8px"></div><div class="skel" style="height:11px;width:80%"></div></div>`).join('');
+  $('news').innerHTML=`<div style="padding:8px;display:flex;flex-direction:column;gap:5px;">${[1,2,3,4,5,6].map(()=>`<div class="skel" style="height:48px;border-radius:7px"></div>`).join('')}</div>`;
+}
+function setStatus(msg){const el=$('status-msg');if(el)el.textContent=msg;}
+
+// ── MAIN ──
+let running=false;
+
+async function go(){
+  if(running)return;
+  running=true;
+  const btn=$('btn');
+  btn.disabled=true;btn.textContent='⏳ 수집중...';
+  skel();
+
+  const sess=currentSession;
+  $('picks-title').innerHTML=`🎯 ${sess.emoji} ${sess.strategy} 추천 종목 <span class="stitle-sub">실시간 데이터 기반 · ${sess.name}</span>`;
+  $('acard-title').textContent=`🤖 AI 분석 — ${sess.emoji} ${sess.name}`;
+
+  try{
+    // ── 1단계: 미장 현재가·뉴스 수집 ──
+    setStatus('📡 Finnhub 실시간 데이터 수집중...');
+    const marketRes = await fetch('/api/market');
+    if(!marketRes.ok) throw new Error('시장 데이터 수집 실패');
+    const {market, stocks, news: rawNews} = await marketRes.json();
+
+    // 화면 즉시 반영
+    if(market.sp500){
+      $('us-sp').textContent='$'+fn(market.sp500);  $('usc-sp').innerHTML=badge(market.sp500_rate);
+      $('us-nq').textContent='$'+fn(market.nasdaq); $('usc-nq').innerHTML=badge(market.nasdaq_rate);
+      $('us-dw').textContent='$'+fn(market.dow);    $('usc-dw').innerHTML=badge(market.dow_rate);
+      const vv=parseFloat(market.vix||20);
+      $('us-vix').textContent=isNaN(vv)?'—':vv.toFixed(1);
+      $('usc-vix').innerHTML=vv<15?`<span class="bu">😊 안정</span>`:vv<25?`<span class="bn">😐 보통</span>`:`<span class="bd">😱 공포</span>`;
+      if(market.wti){$('us-oil').textContent='$'+fn(market.wti);$('usc-oil').innerHTML=badge(market.wti_rate);}
+      if(market.usdkrw){
+        const uv=Math.round(market.usdkrw);
+        $('us-bond').textContent=fi(uv)+'원';
+        $('kr-usd').textContent=fi(uv)+'원';
+        const uc=parseFloat(market.usdkrw_change||0);
+        const uBadge=uc<=0?`<span class="bu">▲ 원화강세</span>`:`<span class="bd">▼ 원화약세</span>`;
+        $('usc-bond').innerHTML=uBadge; $('krc-usd').innerHTML=uBadge;
+      }
+    }
+
+    // ── 2단계: 기술적 지표 수집 (SPY 5분봉) ──
+    setStatus('📐 기술적 지표 계산중... (Alpha Vantage 5분봉)');
+    btn.textContent='⏳ 지표 계산중...';
+    const techRes = await fetch('/api/technicals?symbol=SPY&interval=5min');
+    const tech = techRes.ok ? await techRes.json() : null;
+
+    if(tech && !tech.error){
+      sf('f-rsi', tech.rsi, tech.rsiVal>30&&tech.rsiVal<70);
+      sf('f-macd', tech.macd, (tech.macd||'').includes('강세'));
+      sf('f-boll', tech.bollinger, (tech.bollinger||'').includes('상단')||(tech.bollinger||'').includes('중상'));
+      sf('f-ma', tech.ma, tech.ma==='정배열');
+      sf('f-mom', (tech.volPct>=0?'+':'')+Math.round(tech.volPct||0)+'% 거래량', tech.volPct>0);
+    }
+    if(market.vix) sf('f-vix', `${parseFloat(market.vix).toFixed(1)} ${parseFloat(market.vix)<20?'안정':'주의'}`, parseFloat(market.vix)<20);
+    if(market.nasdaq_rate) sf('f-us', `나스닥 ${market.nasdaq_rate>=0?'+':''}${parseFloat(market.nasdaq_rate).toFixed(2)}%`, market.nasdaq_rate>0);
+
+    // ── 3단계: Claude AI 분석 ──
+    setStatus('🤖 Claude AI 분석중...');
+    btn.textContent='⏳ AI 분석중...';
+    $('acard-title').innerHTML=`🤖 AI 분석 — ${sess.emoji} ${sess.name} <span class="data-badge data-live">📡 실시간</span>${tech&&!tech.error?'<span class="data-badge" style="background:#ede9fe;color:#5b21b6">📐 실계산</span>':''}`;
+
+    const analyzeRes = await fetch('/api/analyze', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        market, stocks,
+        technicals: tech && !tech.error ? [tech] : [],
+        news: rawNews,
+        session: sess.name,
+        strategy: sess.strategy,
+      })
+    });
+    if(!analyzeRes.ok) throw new Error('AI 분석 실패');
+    const data = await analyzeRes.json();
+    if(data.error) throw new Error(data.error);
+
+    render(data, market);
+
+  }catch(e){
+    $('atext').className='aempty';
+    $('atext').innerHTML=`⚠️ <strong>오류:</strong> ${e.message}`;
+  }
+
+  btn.disabled=false;
+  btn.style.background=currentSession.color;
+  btn.textContent='🔄 재분석';
+  running=false;
+
+  const n2=new Date(),p=x=>String(x).padStart(2,'0');
+  $('lrf').style.display='block';
+  $('lrf').textContent=`마지막 분석: ${p(n2.getHours())}:${p(n2.getMinutes())}:${p(n2.getSeconds())} — 📡 Finnhub + 📐 Alpha Vantage + 🤖 Claude`;
+}
+
+function render(d, market){
+  const k=d.kr_market||{};
+  if(k.kospi){$('kr-kospi').textContent=fn(parseFloat(k.kospi),2);$('krc-kospi').innerHTML=badge(k.kospi_rate);}
+  if(k.kosdaq){$('kr-kq').textContent=fn(parseFloat(k.kosdaq),2);$('krc-kq').innerHTML=badge(k.kosdaq_rate);}
+  const fk=parseInt(k.foreign_net||0);
+  if(fk){$('kr-for').textContent=(fk>=0?'+':'')+fi(fk)+'억';$('kr-for').style.color=fk>=0?'var(--up)':'var(--dn)';$('krc-for').innerHTML=fk>=0?`<span class="bu">▲ 순매수</span>`:`<span class="bd">▼ 순매도</span>`;}
+  const ik=parseInt(k.inst_net||0);
+  if(ik){$('kr-inst').textContent=(ik>=0?'+':'')+fi(ik)+'억';$('kr-inst').style.color=ik>=0?'var(--up)':'var(--dn)';$('krc-inst').innerHTML=ik>=0?`<span class="bu">▲ 순매수</span>`:`<span class="bd">▼ 순매도</span>`;}
+
+  const u=d.us_market||{};
+  if(u.sp500){$('us-sp').textContent='$'+fn(parseFloat(u.sp500));$('usc-sp').innerHTML=badge(u.sp500_rate);}
+  if(u.nasdaq){$('us-nq').textContent='$'+fn(parseFloat(u.nasdaq));$('usc-nq').innerHTML=badge(u.nasdaq_rate);}
+  if(u.dow){$('us-dw').textContent='$'+fn(parseFloat(u.dow));$('usc-dw').innerHTML=badge(u.dow_rate);}
+
+  const f=d.factors||{};
+  sf('f-fkr',f.foreign_kr,(f.foreign_kr||'').includes('순매수'));
+  sf('f-ikr',f.inst_kr,(f.inst_kr||'').includes('순매수'));
+  sf('f-pkr',f.personal_kr,null);
+  sf('f-prog',f.program,(f.program||'').includes('매수'));
+  const rn=parseFloat((f.rsi||'50').match(/[\d.]+/)?.[0]||50);
+  sf('f-rsi',f.rsi,rn>30&&rn<70);
+  sf('f-macd',f.macd,(f.macd||'').includes('강세'));
+  sf('f-boll',f.bollinger,(f.bollinger||'').includes('상단'));
+  sf('f-ma',f.ma_align,(f.ma_align||'').includes('정배열'));
+  sf('f-vol',f.volume_kr,null);sf('f-volcmp',f.volume_cmp,(f.volume_cmp||'').startsWith('+'));
+  sf('f-uhit',f.upper_stocks,null);sf('f-mom',f.momentum,(f.momentum||'').includes('상승'));
+  sf('f-vix',f.vix_level,(f.vix_level||'').includes('안정'));
+  sf('f-fx',f.fx_dir,(f.fx_dir||'').includes('강세'));
+  sf('f-us',f.us_close,(f.us_close||'').match(/\+[0-9]/));
+  sf('f-env',f.day_env,(f.day_env||'').includes('유리'));
+
+  $('atext').className='abox anim';
+  $('atext').textContent=d.analysis||'';
+  $('atime').textContent=new Date().toLocaleTimeString('ko-KR')+' 기준';
+
+  const picks=d.picks||[];
+  $('picks').innerHTML=picks.map((r,i)=>{
+    const dir=r.direction||'watch';
+    const isL=dir==='long',isS=dir==='short';
+    const cls=isL?'buy':isS?'sell':'watch';
+    const dlabel=isL?'📈 매수':isS?'📉 매도':'👀 관망';
+    const dcls=isL?'dir-buy':isS?'dir-sell':'dir-watch';
+    const isUS=r.market==='US';
+    const fmtP=v=>isUS?'$'+fn(parseFloat(v||0)):fi(v)+'원';
+    const conf=parseInt(r.confidence)||70;
+    const tech=r.tech||{};
+    const isUp=r.highlight_up!==false;
+    const hlBg=isUp?'var(--up-soft)':'var(--dn-soft)';
+    const hlColor=isUp?'var(--up)':'var(--dn)';
+    const rsiN=parseFloat((tech.rsi||'50').match(/[\d.]+/)?.[0]||50);
+    const rsiC=rsiN>65?'vup':rsiN<35?'vdn':'vwa';
+    const macdG=(tech.macd||'').includes('강세');
+    const maG=(tech.ma||'').includes('정배열');
+    const volG=(tech.volume||'').startsWith('+');
+    return`<div class="pk ${cls} anim" style="animation-delay:${i*0.08}s">
+      <div class="pk-top">
+        <div class="pk-badges">
+          <span class="pk-dir ${dcls}">${dlabel}</span>
+          <span class="pk-mkt ${isUS?'mkt-us':'mkt-kr'}">${isUS?'🇺🇸':'🇰🇷'}</span>
+          <span class="pk-strat">${r.strategy_type||''}</span>
+        </div>
+        <div class="pk-name">${r.name}</div>
+        <div class="pk-code">${r.code}</div>
+        ${r.highlight_label?`<div class="pk-highlight" style="background:${hlBg}"><span class="ph-label">${r.highlight_label}</span><span class="ph-val" style="color:${hlColor}">${r.highlight_val||'—'}</span></div>`:''}
+      </div>
+      <div class="pk-prices">
+        <div class="ppc"><div class="ppc-l">${isS?'매도':'🔵 진입'}</div><div class="ppc-v ppve">${fmtP(r.entry)}</div></div>
+        <div class="ppc"><div class="ppc-l">🎯 목표</div><div class="ppc-v ppvt">${fmtP(r.target)}</div></div>
+        <div class="ppc"><div class="ppc-l">🛑 손절</div><div class="ppc-v ppvs">${fmtP(r.stoploss)}</div></div>
+      </div>
+      <div class="pk-tech">
+        <div class="pti"><span class="pti-l">RSI</span><span class="pti-v ${rsiC}">${tech.rsi||'—'}</span></div>
+        <div class="pti"><span class="pti-l">MACD</span><span class="pti-v ${macdG?'vup':'vdn'}">${tech.macd||'—'}</span></div>
+        <div class="pti"><span class="pti-l">이평선</span><span class="pti-v ${maG?'vup':'vdn'}">${tech.ma||'—'}</span></div>
+        <div class="pti"><span class="pti-l">거래량</span><span class="pti-v ${volG?'vup':'vwa'}">${tech.volume||'—'}</span></div>
+      </div>
+      <div class="pk-bot">
+        <div class="pk-reason">${r.reason||''}</div>
+        <div class="pk-foot">
+          <span class="rr">손익비 ${r.rr_ratio||'—'}</span>
+          <div class="cw"><span class="cl">신뢰도</span><div class="cbar"><div class="cbf" style="width:${conf}%"></div></div><span class="cn">${conf}%</span></div>
+        </div>
+        <div class="pk-tags">${(r.tags||[]).map(t=>`<span class="ptag">#${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const flows=d.flow||[];
+  const mx=Math.max(...flows.map(f=>Math.abs(parseInt(f.net)||0)),1);
+  $('flow').innerHTML=`<table class="ftbl"><thead><tr><th>종목</th><th>시장</th><th>외국인 매수</th><th>외국인 매도</th><th>기관 매수</th><th>기관 매도</th><th>순매수</th></tr></thead><tbody>
+  ${flows.map((f,i)=>{
+    const net=parseInt(f.net||0),pct=Math.round(Math.abs(net)/mx*100);
+    const isUS=f.market==='US',u=isUS?'M':'억';
+    return`<tr class="anim" style="animation-delay:${i*0.05}s">
+      <td><div class="sn">${f.name}</div><div class="sc">${f.code}</div></td>
+      <td><span class="${isUS?'smus':'smkr'}">${isUS?'🇺🇸 미장':'🇰🇷 국장'}</span></td>
+      <td class="vp">${fi(f.foreign_buy)}${u}</td><td class="vg">${fi(f.foreign_sell)}${u}</td>
+      <td class="vp">${fi(f.inst_buy)}${u}</td><td class="vg">${fi(f.inst_sell)}${u}</td>
+      <td><div class="nwrap"><div class="nb"><div class="nbf" style="width:${pct}%;background:${net>=0?'var(--up)':'var(--dn)'}"></div></div><span class="${net>=0?'vp':'vn'}">${sg(net)}${fi(net)}${u}</span></div></td>
+    </tr>`;
+  }).join('')}</tbody></table>`;
+
+  const news=d.news||[];
+  $('ncnt').textContent=news.length+'건';
+  $('news').innerHTML=news.map((n,i)=>{
+    const sc=n.sentiment==='positive'?'pos':n.sentiment==='negative'?'neg':'neu';
+    const pc=n.impact==='high'?'var(--up)':n.impact==='medium'?'var(--warn)':'#e2e8f0';
+    const pn=n.impact==='high'?3:n.impact==='medium'?2:1;
+    const il=n.impact==='high'?'중요':n.impact==='medium'?'보통':'참고';
+    return`<div class="ni ${sc} anim" style="animation-delay:${i*0.06}s">
+      <div class="nm"><span class="nsrc">${n.market==='US'?'🇺🇸':'🇰🇷'} ${n.source||''}</span><span class="ntime">${n.time||''}</span></div>
+      <div class="nimp">${[0,1,2].map(k=>`<div class="pip" style="background:${k<pn?pc:'#e2e8f0'}"></div>`).join('')}<span class="nimp-l" style="color:${pc}">${il}</span></div>
+      <div class="ntit">${n.title}</div>
+    </div>`;
+  }).join('');
+}
+</script>
+</body>
+</html>
